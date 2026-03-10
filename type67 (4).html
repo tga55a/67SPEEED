@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYPE 67</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a; --panel: #111; --accent: #e8ff00;
+    --danger: #ff2d2d; --ok: #00ffaa; --dim: #333; --text: #eee;
+    --coin: #ffd700;
+  }
+  /* ── THEMES ── */
+  body.theme-blood  { --bg:#0d0000; --panel:#150000; --accent:#ff3333; --ok:#ff7700; --dim:#3a1010; --text:#ffdddd; }
+  body.theme-neon   { --bg:#050010; --panel:#0a001a; --accent:#ff00ff; --ok:#00eeff; --dim:#1a0040; --text:#f0e0ff; }
+  body.theme-matrix { --bg:#000d00; --panel:#001200; --accent:#00ff41; --ok:#00cc33; --dim:#003300; --text:#ccffcc; }
+  body.theme-ice    { --bg:#010a12; --panel:#071520; --accent:#4af3ff; --ok:#a0f0ff; --dim:#0d2a3a; --text:#e0f8ff; }
+  body.theme-gold   { --bg:#0d0900; --panel:#160f00; --accent:#ffd700; --ok:#ffaa00; --dim:#2a1f00; --text:#fff8e0; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    overflow: hidden; user-select: none;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+    pointer-events: none; z-index: 100;
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.75) 100%);
+    pointer-events: none; z-index: 99;
+  }
+
+  #wrapper {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0; width: min(520px, 95vw); position: relative;
+  }
+
+  /* Title */
+  #title-block { text-align: center; margin-bottom: 24px; }
+  #title-block h1 {
+    font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px, 18vw, 100px);
+    letter-spacing: 0.12em; color: var(--accent); line-height: 1;
+    text-shadow: 0 0 30px rgba(232,255,0,0.4), 0 0 80px rgba(232,255,0,0.15);
+  }
+  #title-block .subtitle { font-size: 11px; letter-spacing: 0.4em; color: #555; text-transform: uppercase; margin-top: 4px; }
+
+  /* Stats row */
+  #stats { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; margin-bottom: 16px; }
+  .stat-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .stat-label { font-size: 9px; letter-spacing: 0.3em; color: #555; text-transform: uppercase; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 38px; letter-spacing: 0.05em; line-height: 1; color: var(--text); transition: color 0.1s; }
+  #score-val  { color: var(--accent); }
+  #streak-val { color: var(--ok); }
+  #coins-val  { color: var(--coin); }
+
+  /* Shop button */
+  #shop-btn {
+    background: none; border: 1px solid #2a2a2a; color: #666;
+    font-family: 'Share Tech Mono', monospace; font-size: 10px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 6px 12px; cursor: pointer; border-radius: 2px;
+    transition: all 0.15s; align-self: center; margin-bottom: 4px;
+  }
+  #shop-btn:hover { border-color: var(--coin); color: var(--coin); box-shadow: 0 0 10px rgba(255,215,0,0.2); }
+
+  /* Active power-up pills */
+  #pu-bar { display: flex; gap: 6px; width: 100%; min-height: 22px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
+  .pu-pill {
+    font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 2px; border: 1px solid;
+    animation: pillPulse 1s ease infinite alternate;
+  }
+  .pu-pill.freeze { color: #4af; border-color: #4af; }
+  .pu-pill.shield { color: var(--ok); border-color: var(--ok); }
+  .pu-pill.slowmo { color: #c8aaff; border-color: #c8aaff; }
+  .pu-pill.doublecoins { color: var(--coin); border-color: var(--coin); }
+  @keyframes pillPulse { 0%{opacity:0.65} 100%{opacity:1} }
+
+  /* Timer bar */
+  #timer-track { width: 100%; height: 6px; background: var(--dim); border-radius: 3px; margin-bottom: 24px; overflow: hidden; position: relative; }
+  #timer-bar { height: 100%; width: 100%; border-radius: 3px; background: var(--accent); transform-origin: left; transition: background 0.2s; box-shadow: 0 0 12px var(--accent); }
+
+  /* Arena */
+  #arena {
+    width: 100%; background: var(--panel); border: 1px solid var(--dim);
+    border-radius: 4px; padding: 32px 28px;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+    position: relative; overflow: hidden;
+  }
+  #arena::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.4;
+  }
+
+  #prompt {
+    font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 24vw, 128px);
+    letter-spacing: 0.1em; color: #222; line-height: 1;
+    transition: color 0.08s, transform 0.08s; position: relative;
+  }
+  #prompt.active  { color: #fff; }
+  #prompt.correct { color: var(--ok); transform: scale(1.05); animation: pop 0.2s ease forwards; }
+  #prompt.wrong   { color: var(--danger); animation: shake 0.25s ease forwards; }
+
+  @keyframes pop { 0%{transform:scale(1.05)} 100%{transform:scale(1)} }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)}
+    40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+  }
+
+  #typed-display { font-size: 28px; letter-spacing: 0.2em; color: var(--accent); min-height: 36px; font-family: 'Bebas Neue', sans-serif; }
+  #real-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+
+  #flash { position: absolute; inset: 0; pointer-events: none; border-radius: 4px; opacity: 0; }
+  #flash.flash-ok  { background: rgba(0,255,170,0.12); animation: flashAnim 0.2s ease; }
+  #flash.flash-bad { background: rgba(255,45,45,0.15); animation: flashAnim 0.3s ease; }
+  @keyframes flashAnim { 0%{opacity:1} 100%{opacity:0} }
+
+  #instruction { font-size: 11px; letter-spacing: 0.25em; color: #444; text-transform: uppercase; margin-top: -8px; }
+
+  #multiplier { font-size: 11px; letter-spacing: 0.3em; color: var(--ok); text-transform: uppercase; min-height: 18px; opacity: 0; transition: opacity 0.2s; }
+  #multiplier.show { opacity: 1; }
+
+  .pts-popup { position: fixed; font-family: 'Bebas Neue', sans-serif; font-size: 32px; pointer-events: none; animation: floatUp 0.7s ease forwards; z-index: 200; }
+  @keyframes floatUp { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-60px)} }
+
+  /* Overlays */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 20px; z-index: 300; animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .overlay h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px,14vw,80px); letter-spacing: 0.1em; text-align: center; }
+  .overlay p  { font-size: 13px; letter-spacing: 0.25em; color: #666; text-transform: uppercase; }
+  .overlay .big-score { font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px,18vw,100px); color: var(--accent); letter-spacing: 0.05em; text-shadow: 0 0 40px rgba(232,255,0,0.4); }
+  .overlay .detail { font-size: 12px; letter-spacing: 0.2em; color: #555; text-align: center; line-height: 2; }
+
+  .play-btn {
+    margin-top: 12px; background: var(--accent); color: #000; border: none;
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.25em;
+    padding: 14px 48px; cursor: pointer; border-radius: 2px;
+    transition: transform 0.1s, box-shadow 0.1s; box-shadow: 0 0 20px rgba(232,255,0,0.3);
+  }
+  .play-btn:hover  { transform: scale(1.04); box-shadow: 0 0 32px rgba(232,255,0,0.5); }
+  .play-btn:active { transform: scale(0.97); }
+
+  /* ══════════════════════════════════
+     SHOP OVERLAY
+  ══════════════════════════════════ */
+  #shop-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.96);
+    display: none; flex-direction: column; align-items: center;
+    z-index: 400; overflow-y: auto; padding: 28px 20px 48px;
+  }
+  #shop-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+
+  #shop-header {
+    display: flex; justify-content: space-between; align-items: center;
+    width: min(500px, 95vw); margin-bottom: 4px;
+  }
+  #shop-header h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 52px;
+    letter-spacing: 0.12em; color: var(--coin);
+    text-shadow: 0 0 20px rgba(255,215,0,0.4);
+  }
+  #shop-close {
+    background: none; border: 1px solid #333; color: #777;
+    font-family: 'Share Tech Mono', monospace; font-size: 11px;
+    letter-spacing: 0.2em; padding: 7px 14px; cursor: pointer;
+    border-radius: 2px; transition: all 0.15s; text-transform: uppercase;
+  }
+  #shop-close:hover { border-color: #fff; color: #fff; }
+
+  #shop-balance { font-size: 12px; letter-spacing: 0.2em; color: var(--coin); width: min(500px,95vw); margin-bottom: 18px; }
+
+  .shop-section-title {
+    width: min(500px,95vw); font-size: 9px; letter-spacing: 0.4em;
+    color: #444; text-transform: uppercase;
+    border-bottom: 1px solid #1c1c1c; padding-bottom: 6px; margin-bottom: 10px; margin-top: 8px;
+  }
+
+  .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(500px,95vw); margin-bottom: 6px; }
+
+  .shop-card {
+    background: #0e0e0e; border: 1px solid #1e1e1e; border-radius: 4px;
+    padding: 14px 13px 12px; display: flex; flex-direction: column; gap: 5px;
+    cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; position: relative;
+  }
+  .shop-card:hover:not(.owned):not(.cant-afford) { border-color: #3a3a3a; box-shadow: 0 0 12px rgba(255,215,0,0.07); }
+  .shop-card.owned      { border-color: var(--ok); cursor: default; }
+  .shop-card.active-pu  { border-color: var(--accent); box-shadow: 0 0 10px rgba(232,255,0,0.15); cursor: default; }
+  .shop-card.cant-afford { opacity: 0.38; cursor: default; }
+  .shop-card.equipped   { border-color: var(--accent); box-shadow: 0 0 10px rgba(232,255,0,0.12); cursor: default; }
+
+  .card-icon { font-size: 22px; line-height: 1; }
+  .card-name { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 0.08em; color: #eee; }
+  .card-desc { font-size: 9px; letter-spacing: 0.12em; color: #555; line-height: 1.65; text-transform: uppercase; }
+  .card-price { font-size: 10px; letter-spacing: 0.15em; color: var(--coin); margin-top: 4px; }
+  .card-price.tag-owned    { color: var(--ok); }
+  .card-price.tag-active   { color: var(--accent); }
+  .card-price.tag-equipped { color: var(--accent); }
+
+  .card-badge { position: absolute; top: 8px; right: 9px; font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; }
+  .card-badge.owned-badge    { color: var(--ok); }
+  .card-badge.equipped-badge { color: var(--accent); }
+
+  /* Theme color swatch */
+  .theme-swatch { display: flex; width: 100%; height: 20px; border-radius: 2px; overflow: hidden; margin: 2px 0; }
+  .theme-swatch span { flex: 1; }
+</style>
+</head>
+<body>
+
+<div id="wrapper">
+  <div id="title-block">
+    <h1>TYPE 67</h1>
+    <div class="subtitle">Speed typing challenge</div>
+  </div>
+
+  <div id="stats">
+    <div class="stat-box">
+      <span class="stat-label">Score</span>
+      <span class="stat-value" id="score-val">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Round</span>
+      <span class="stat-value" id="round-val">1</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Combo</span>
+      <span class="stat-value" id="streak-val">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">⬡ Coins</span>
+      <span class="stat-value" id="coins-val">0</span>
+    </div>
+    <button id="shop-btn" onclick="openShop()">🛒 shop</button>
+  </div>
+
+  <div id="pu-bar"></div>
+
+  <div id="timer-track"><div id="timer-bar"></div></div>
+
+  <div id="arena">
+    <div id="flash"></div>
+    <div id="prompt">67</div>
+    <div id="typed-display"></div>
+    <input id="real-input" type="text" autocomplete="off" />
+    <div id="multiplier">× combo bonus</div>
+    <div id="instruction">tap anywhere — then type 67</div>
+  </div>
+</div>
+
+<!-- SHOP OVERLAY -->
+<div id="shop-overlay">
+  <div id="shop-header">
+    <h2>SHOP</h2>
+    <button id="shop-close" onclick="closeShop()">✕ close</button>
+  </div>
+  <div id="shop-balance">⬡ <span id="shop-coins-display">0</span> coins available</div>
+  <div id="shop-content"></div>
+</div>
+
+<!-- Start overlay -->
+<div class="overlay" id="start-overlay">
+  <h2 style="color:var(--accent)">TYPE 67</h2>
+  <p>Type "67" as fast as you can, over and over</p>
+  <p style="color:#444">Each round gets faster. Don't run out of time.</p>
+  <p style="color:#ff2d2d; font-size:10px; letter-spacing:0.15em; max-width:300px; text-align:center; line-height:1.9;">⚠️ disclaimer: repeated rapid keystrokes may cause hand or wrist soreness. take breaks. we are not responsible for your tendons.</p>
+  <button class="play-btn" onclick="startGame()">START ANYWAY</button>
+</div>
+
+<!-- Game over overlay -->
+<div class="overlay" id="gameover-overlay" style="display:none">
+  <h2 style="color:var(--danger)">GAME OVER</h2>
+  <div class="big-score" id="final-score">0</div>
+  <div class="detail" id="final-detail"></div>
+  <div style="display:flex;gap:12px;">
+    <button class="play-btn" onclick="startGame()">PLAY AGAIN</button>
+    <button class="play-btn" style="background:#1a1a1a;color:var(--coin);box-shadow:0 0 16px rgba(255,215,0,0.15);" onclick="openShop()">🛒 SHOP</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════
+const BASE_TIME      = 2200;
+const TIME_DECAY     = 30;
+const MIN_TIME       = 600;
+const BASE_POINTS    = 100;
+const PENALTY        = 40;
+const TIME_BONUS_MAX = 60;
+const COINS_PER_HIT  = 1;
+
+// ══════════════════════════════════
+//  SHOP DEFINITIONS
+// ══════════════════════════════════
+const SHOP_ITEMS = [
+  // Power-ups (consumable this run)
+  { id:'freeze',  icon:'❄️',  name:'Time Freeze',  desc:'Timer stops for 3 rounds',            cost:8,  type:'consumable', tag:'freeze',      uses:3 },
+  { id:'shield',  icon:'🛡️', name:'Error Shield',  desc:'Next 2 wrong keys forgiven',          cost:6,  type:'consumable', tag:'shield',      uses:2 },
+  { id:'slowmo',  icon:'🌀',  name:'Slow Motion',   desc:'Timer 40% slower for 4 rounds',       cost:10, type:'consumable', tag:'slowmo',      uses:4 },
+  { id:'doublecoins', icon:'💰', name:'Double Coins', desc:'Earn 2× coins for 5 rounds',        cost:5,  type:'consumable', tag:'doublecoins', uses:5 },
+  // Permanent upgrades
+  { id:'extratime',  icon:'⏱️', name:'+200ms Time', desc:'Every round gets 200ms more',         cost:20, type:'upgrade' },
+  { id:'halfpenalty',icon:'🧤', name:'Half Penalty', desc:'Wrong key penalty cut in half',       cost:15, type:'upgrade' },
+  { id:'coinmagnet', icon:'⬡',  name:'Coin Magnet',  desc:'+1 bonus coin every round',           cost:12, type:'upgrade' },
+  { id:'speedbonus', icon:'⚡',  name:'Speed Bonus+', desc:'Max speed bonus +50 pts',             cost:18, type:'upgrade' },
+];
+
+const THEMES = [
+  { id:'default', name:'Default',    icon:'⬛', desc:'Classic yellow-on-black.',           cost:0,  cls:'',            colors:['#0a0a0a','#e8ff00','#00ffaa'] },
+  { id:'blood',   name:'Blood Mode', icon:'🩸', desc:'Deep crimson. Type with rage.',      cost:12, cls:'theme-blood',  colors:['#0d0000','#ff3333','#ff7700'] },
+  { id:'neon',    name:'Neon Void',  icon:'🟣', desc:'Cyberpunk magenta/cyan.',            cost:15, cls:'theme-neon',   colors:['#050010','#ff00ff','#00eeff'] },
+  { id:'matrix',  name:'The Matrix', icon:'💚', desc:'Green rain. You know what this is.', cost:15, cls:'theme-matrix', colors:['#000d00','#00ff41','#00cc33'] },
+  { id:'ice',     name:'Blizzard',   icon:'🧊', desc:'Frozen blue. Cold hands.',           cost:18, cls:'theme-ice',    colors:['#010a12','#4af3ff','#a0f0ff'] },
+  { id:'gold',    name:'Gold Rush',  icon:'🏆', desc:'All that glitters.',                 cost:25, cls:'theme-gold',   colors:['#0d0900','#ffd700','#ffaa00'] },
+];
+
+// ══════════════════════════════════
+//  STATE
+// ══════════════════════════════════
+let score = 0, round = 0, streak = 0;
+let timeLimit = BASE_TIME;
+let timerStart, timerRAF;
+let gameActive = false;
+let typed = '';
+let highScore = 0;
+let totalCoins = 0;   // persists between runs
+let runCoins   = 0;   // coins this run
+
+let puState = { freeze:0, shield:0, slowmo:0, doublecoins:0 };
+let upgrades = { extratime:false, halfpenalty:false, coinmagnet:false, speedbonus:false };
+let activeTheme = 'default';
+let ownedThemes = new Set(['default']);
+
+// ══════════════════════════════════
+//  DOM
+// ══════════════════════════════════
+const scoreEl    = document.getElementById('score-val');
+const roundEl    = document.getElementById('round-val');
+const streakEl   = document.getElementById('streak-val');
+const coinsEl    = document.getElementById('coins-val');
+const timerBar   = document.getElementById('timer-bar');
+const prompt     = document.getElementById('prompt');
+const typedDisp  = document.getElementById('typed-display');
+const realInput  = document.getElementById('real-input');
+const flashEl    = document.getElementById('flash');
+const multEl     = document.getElementById('multiplier');
+const startOv    = document.getElementById('start-overlay');
+const gameoverOv = document.getElementById('gameover-overlay');
+const finalScore = document.getElementById('final-score');
+const finalDetail= document.getElementById('final-detail');
+const puBar      = document.getElementById('pu-bar');
+const shopOv     = document.getElementById('shop-overlay');
+
+// ══════════════════════════════════
+//  INPUT
+// ══════════════════════════════════
+document.addEventListener('keydown', () => { if (gameActive) realInput.focus(); });
+document.addEventListener('click',   () => { if (gameActive && !shopOv.classList.contains('open')) realInput.focus(); });
+realInput.addEventListener('input', handleInput);
+
+function handleInput() {
+  if (!gameActive) return;
+  const val = realInput.value; realInput.value = '';
+  if (!val) return;
+  const ch = val.slice(-1);
+  if (!/\d/.test(ch)) return;
+
+  const nextChar = '67'[typed.length];
+  if (ch === nextChar) {
+    typed += ch;
+    typedDisp.textContent = typed;
+    if (typed === '67') onSuccess();
+  } else {
+    onWrongKey();
+  }
+}
+
+// ══════════════════════════════════
+//  GAME EVENTS
+// ══════════════════════════════════
+function effectivePenalty() { return upgrades.halfpenalty ? Math.floor(PENALTY/2) : PENALTY; }
+
+function onWrongKey() {
+  if (puState.shield > 0) { puState.shield--; doFlash('ok'); renderPUBar(); return; }
+  const pen = effectivePenalty();
+  score  = Math.max(0, score - pen);
+  streak = 0; typed = '';
+  updateUI(); typedDisp.textContent = '';
+  prompt.classList.remove('active','correct'); prompt.classList.add('wrong');
+  setTimeout(() => prompt.classList.remove('wrong'), 300);
+  doFlash('bad'); spawnPopup(`-${pen}`, '#ff2d2d'); updateMultiplier();
+  // reset streak-dependent PUs
+  puState.freeze = 0; puState.slowmo = 0;
+  renderPUBar();
+}
+
+function onSuccess() {
+  cancelAnimationFrame(timerRAF);
+
+  const elapsed  = performance.now() - timerStart;
+  const ratio    = Math.max(0, 1 - elapsed / timeLimit);
+  const tbMax    = upgrades.speedbonus ? TIME_BONUS_MAX + 50 : TIME_BONUS_MAX;
+  const timeBonus= Math.round(ratio * tbMax);
+  const mult     = comboMultiplier();
+  const gained   = Math.round((BASE_POINTS + timeBonus) * mult);
+
+  // Coins
+  let coinGain = COINS_PER_HIT + (upgrades.coinmagnet ? 1 : 0);
+  if (puState.doublecoins > 0) { coinGain *= 2; puState.doublecoins--; }
+  totalCoins += coinGain;
+  runCoins   += coinGain;
+
+  // Decrement timer PUs
+  if (puState.freeze > 0) puState.freeze--;
+  if (puState.slowmo > 0) puState.slowmo--;
+
+  score  += gained;
+  streak += 1;
+  round  += 1;
+  timeLimit = Math.max(MIN_TIME, BASE_TIME + (upgrades.extratime ? 200 : 0) - round * TIME_DECAY);
+
+  updateUI();
+  prompt.classList.remove('active','wrong'); prompt.classList.add('correct');
+  setTimeout(() => prompt.classList.remove('correct'), 250);
+  doFlash('ok');
+  spawnPopup(`+${gained}`, streak > 1 ? '#00ffaa' : '#e8ff00');
+  setTimeout(() => spawnPopup(`+${coinGain}⬡`, '#ffd700'), 220);
+  updateMultiplier(); renderPUBar();
+
+  typed = ''; typedDisp.textContent = '';
+  setTimeout(beginRound, 180);
+}
+
+function comboMultiplier() {
+  if (streak >= 10) return 3;
+  if (streak >= 5)  return 2;
+  if (streak >= 3)  return 1.5;
+  return 1;
+}
+
+// ══════════════════════════════════
+//  TIMER
+// ══════════════════════════════════
+function beginRound() {
+  if (!gameActive) return;
+  timerStart = performance.now();
+  prompt.classList.add('active');
+  animateTimer(); realInput.focus();
+}
+
+function effectiveTimeLimit() {
+  if (puState.freeze > 0) return Infinity;
+  return puState.slowmo > 0 ? timeLimit / 0.6 : timeLimit;
+}
+
+function animateTimer() {
+  const eff = effectiveTimeLimit();
+  const elapsed = performance.now() - timerStart;
+  const remaining = eff === Infinity ? 1 : Math.max(0, 1 - elapsed / eff);
+
+  timerBar.style.width = (remaining * 100) + '%';
+  if      (remaining > 0.5)  { timerBar.style.background = 'var(--accent)'; timerBar.style.boxShadow = '0 0 12px var(--accent)'; }
+  else if (remaining > 0.25) { timerBar.style.background = '#ff9900';       timerBar.style.boxShadow = '0 0 12px #ff9900'; }
+  else                       { timerBar.style.background = 'var(--danger)'; timerBar.style.boxShadow = '0 0 12px var(--danger)'; }
+
+  if (eff !== Infinity && elapsed >= eff) { endGame(); return; }
+  timerRAF = requestAnimationFrame(animateTimer);
+}
+
+// ══════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════
+function updateUI() {
+  scoreEl.textContent  = score;
+  roundEl.textContent  = round;
+  streakEl.textContent = streak;
+  coinsEl.textContent  = totalCoins;
+}
+
+function updateMultiplier() {
+  const m = comboMultiplier();
+  if (streak >= 3) {
+    multEl.textContent = `×${m} combo bonus (${streak} streak)`;
+    multEl.classList.add('show');
+  } else { multEl.classList.remove('show'); }
+}
+
+function doFlash(type) { flashEl.className = ''; void flashEl.offsetWidth; flashEl.className = 'flash-' + type; }
+
+function spawnPopup(text, color) {
+  const el = document.createElement('div');
+  el.className = 'pts-popup'; el.textContent = text; el.style.color = color;
+  const r = document.getElementById('arena').getBoundingClientRect();
+  el.style.left = (r.left + r.width/2 - 20 + (Math.random()*70-35)) + 'px';
+  el.style.top  = (r.top + r.height/2 - 20) + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 800);
+}
+
+function renderPUBar() {
+  puBar.innerHTML = '';
+  const add = (label, cls) => {
+    const p = document.createElement('span');
+    p.className = `pu-pill ${cls}`; p.textContent = label; puBar.appendChild(p);
+  };
+  if (puState.freeze > 0)      add(`❄️ ×${puState.freeze}`, 'freeze');
+  if (puState.shield > 0)      add(`🛡️ ×${puState.shield}`, 'shield');
+  if (puState.slowmo > 0)      add(`🌀 ×${puState.slowmo}`, 'slowmo');
+  if (puState.doublecoins > 0) add(`💰 ×${puState.doublecoins}`, 'doublecoins');
+  if (upgrades.extratime)      add('⏱️ +200ms', 'freeze');
+  if (upgrades.halfpenalty)    add('🧤 ½ pen', 'shield');
+  if (upgrades.coinmagnet)     add('⬡ +1', 'doublecoins');
+  if (upgrades.speedbonus)     add('⚡ spd+', 'freeze');
+}
+
+// ══════════════════════════════════
+//  THEMES
+// ══════════════════════════════════
+function applyTheme(id) {
+  THEMES.forEach(t => { if (t.cls) document.body.classList.remove(t.cls); });
+  const t = THEMES.find(t => t.id === id);
+  if (t && t.cls) document.body.classList.add(t.cls);
+  activeTheme = id;
+}
+
+// ══════════════════════════════════
+//  SHOP
+// ══════════════════════════════════
+let _shopPausedElapsed = 0;
+
+function openShop() {
+  if (gameActive) {
+    cancelAnimationFrame(timerRAF);
+    _shopPausedElapsed = performance.now() - timerStart;
+  }
+  shopOv.classList.add('open');
+  renderShop();
+}
+
+function closeShop() {
+  shopOv.classList.remove('open');
+  if (gameActive) {
+    timerStart = performance.now() - _shopPausedElapsed;
+    _shopPausedElapsed = 0;
+    animateTimer(); realInput.focus();
+  }
+}
+
+function renderShop() {
+  document.getElementById('shop-coins-display').textContent = totalCoins;
+  const content = document.getElementById('shop-content');
+  content.innerHTML = '';
+
+  // Helper: build a card
+  function makeCard(item, isOwned, isActive, cantAfford, onClick) {
+    const card = document.createElement('div');
+    card.className = 'shop-card';
+    if (isOwned)    card.classList.add('owned');
+    if (isActive)   card.classList.add('active-pu');
+    if (cantAfford) card.classList.add('cant-afford');
+
+    let priceTag, priceClass;
+    if (isOwned)       { priceTag = '✓ owned';  priceClass = 'tag-owned'; }
+    else if (isActive) { priceTag = `active ×${puState[item.tag]}`; priceClass = 'tag-active'; }
+    else               { priceTag = `⬡ ${item.cost}`; priceClass = ''; }
+
+    card.innerHTML = `
+      <div class="card-icon">${item.icon}</div>
+      <div class="card-name">${item.name}</div>
+      <div class="card-desc">${item.desc}</div>
+      <div class="card-price ${priceClass}">${priceTag}</div>
+    `;
+    if (isOwned) {
+      const b = document.createElement('span');
+      b.className = 'card-badge owned-badge'; b.textContent = 'owned'; card.appendChild(b);
+    }
+    if (!isOwned && !cantAfford && onClick) card.addEventListener('click', onClick);
+    return card;
+  }
+
+  // ── Power-ups ──
+  const puTitle = document.createElement('div');
+  puTitle.className = 'shop-section-title'; puTitle.textContent = '⚡ Power-ups — active this run';
+  content.appendChild(puTitle);
+  const puGrid = document.createElement('div'); puGrid.className = 'shop-grid';
+  SHOP_ITEMS.filter(i => i.type === 'consumable').forEach(item => {
+    const isActive   = puState[item.tag] > 0;
+    const cantAfford = totalCoins < item.cost;
+    puGrid.appendChild(makeCard(item, false, isActive, cantAfford && !isActive, () => buyItem(item.id)));
+  });
+  content.appendChild(puGrid);
+
+  // ── Upgrades ──
+  const upgTitle = document.createElement('div');
+  upgTitle.className = 'shop-section-title'; upgTitle.textContent = '🔧 Permanent upgrades';
+  content.appendChild(upgTitle);
+  const upgGrid = document.createElement('div'); upgGrid.className = 'shop-grid';
+  SHOP_ITEMS.filter(i => i.type === 'upgrade').forEach(item => {
+    const isOwned    = upgrades[item.id];
+    const cantAfford = totalCoins < item.cost && !isOwned;
+    upgGrid.appendChild(makeCard(item, isOwned, false, cantAfford, () => buyItem(item.id)));
+  });
+  content.appendChild(upgGrid);
+
+  // ── Themes ──
+  const themeTitle = document.createElement('div');
+  themeTitle.className = 'shop-section-title'; themeTitle.textContent = '🎨 Visual themes';
+  content.appendChild(themeTitle);
+  const themeGrid = document.createElement('div'); themeGrid.className = 'shop-grid';
+  THEMES.forEach(theme => {
+    const owned      = ownedThemes.has(theme.id);
+    const equipped   = activeTheme === theme.id;
+    const cantAfford = !owned && totalCoins < theme.cost;
+
+    const card = document.createElement('div');
+    card.className = 'shop-card';
+    if (equipped)   card.classList.add('equipped');
+    if (cantAfford) card.classList.add('cant-afford');
+
+    const swatch = document.createElement('div'); swatch.className = 'theme-swatch';
+    theme.colors.forEach(c => { const s=document.createElement('span'); s.style.background=c; swatch.appendChild(s); });
+
+    let priceTag, priceClass;
+    if (equipped)    { priceTag = '✓ equipped'; priceClass = 'tag-equipped'; }
+    else if (owned)  { priceTag = 'owned — tap to equip'; priceClass = 'tag-owned'; }
+    else             { priceTag = `⬡ ${theme.cost}`; priceClass = ''; }
+
+    card.innerHTML = `<div class="card-icon">${theme.icon}</div><div class="card-name">${theme.name}</div>`;
+    card.appendChild(swatch);
+    card.insertAdjacentHTML('beforeend', `<div class="card-desc">${theme.desc}</div><div class="card-price ${priceClass}">${priceTag}</div>`);
+
+    if (equipped) {
+      const b = document.createElement('span'); b.className='card-badge equipped-badge'; b.textContent='on'; card.appendChild(b);
+    }
+    if (!cantAfford) card.addEventListener('click', () => buyOrEquipTheme(theme.id));
+    themeGrid.appendChild(card);
+  });
+  content.appendChild(themeGrid);
+}
+
+function buyItem(id) {
+  const item = SHOP_ITEMS.find(i => i.id === id);
+  if (!item || totalCoins < item.cost) return;
+  totalCoins -= item.cost; updateUI();
+  if (item.type === 'consumable') puState[item.tag] += item.uses;
+  else upgrades[id] = true;
+  renderPUBar(); renderShop();
+}
+
+function buyOrEquipTheme(id) {
+  const theme = THEMES.find(t => t.id === id);
+  if (!theme) return;
+  if (!ownedThemes.has(id)) {
+    if (totalCoins < theme.cost) return;
+    totalCoins -= theme.cost; ownedThemes.add(id); updateUI();
+  }
+  applyTheme(id); renderShop();
+}
+
+// ══════════════════════════════════
+//  GAME FLOW
+// ══════════════════════════════════
+function startGame() {
+  score=0; round=0; streak=0; runCoins=0;
+  timeLimit = BASE_TIME + (upgrades.extratime ? 200 : 0);
+  typed=''; typedDisp.textContent='';
+  puState = { freeze:0, shield:0, slowmo:0, doublecoins:0 };
+  updateUI(); updateMultiplier(); renderPUBar();
+  timerBar.style.width = '100%';
+  startOv.style.display    = 'none';
+  gameoverOv.style.display = 'none';
+  shopOv.classList.remove('open');
+  gameActive = true;
+  prompt.className = '';
+  beginRound();
+}
+
+function endGame() {
+  gameActive = false;
+  cancelAnimationFrame(timerRAF);
+  prompt.classList.remove('active','correct','wrong');
+  timerBar.style.width = '0%';
+  if (score > highScore) highScore = score;
+  finalScore.textContent = score;
+  finalDetail.innerHTML =
+    `Rounds completed: ${round}<br>` +
+    `Best streak: ${streak}<br>` +
+    `Coins earned: ${runCoins} · Total: ${totalCoins}<br>` +
+    `High score: ${highScore}`;
+  gameoverOv.style.display = 'flex';
+}
+</script>
+</body>
+</html>
