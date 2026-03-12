@@ -1,308 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TYPE 67</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #0a0a0a; --panel: #111; --accent: #e8ff00;
-    --danger: #ff2d2d; --ok: #00ffaa; --dim: #333; --text: #eee;
-    --coin: #ffd700;
-  }
-  /* ── THEMES ── */
-  body.theme-blood  { --bg:#0d0000; --panel:#150000; --accent:#ff3333; --ok:#ff7700; --dim:#3a1010; --text:#ffdddd; }
-  body.theme-neon   { --bg:#050010; --panel:#0a001a; --accent:#ff00ff; --ok:#00eeff; --dim:#1a0040; --text:#f0e0ff; }
-  body.theme-matrix { --bg:#000d00; --panel:#001200; --accent:#00ff41; --ok:#00cc33; --dim:#003300; --text:#ccffcc; }
-  body.theme-ice    { --bg:#010a12; --panel:#071520; --accent:#4af3ff; --ok:#a0f0ff; --dim:#0d2a3a; --text:#e0f8ff; }
-  body.theme-gold   { --bg:#0d0900; --panel:#160f00; --accent:#ffd700; --ok:#ffaa00; --dim:#2a1f00; --text:#fff8e0; }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg); color: var(--text);
-    font-family: 'Share Tech Mono', monospace;
-    min-height: 100vh; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    overflow: hidden; user-select: none;
-  }
-  body::before {
-    content: ''; position: fixed; inset: 0;
-    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
-    pointer-events: none; z-index: 100;
-  }
-  body::after {
-    content: ''; position: fixed; inset: 0;
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.75) 100%);
-    pointer-events: none; z-index: 99;
-  }
-
-  #wrapper {
-    display: flex; flex-direction: column; align-items: center;
-    gap: 0; width: min(520px, 95vw); position: relative;
-  }
-
-  /* Title */
-  #title-block { text-align: center; margin-bottom: 24px; }
-  #title-block h1 {
-    font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px, 18vw, 100px);
-    letter-spacing: 0.12em; color: var(--accent); line-height: 1;
-    text-shadow: 0 0 30px rgba(232,255,0,0.4), 0 0 80px rgba(232,255,0,0.15);
-  }
-  #title-block .subtitle { font-size: 11px; letter-spacing: 0.4em; color: #555; text-transform: uppercase; margin-top: 4px; }
-
-  /* Stats row */
-  #stats { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; margin-bottom: 16px; }
-  .stat-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .stat-label { font-size: 9px; letter-spacing: 0.3em; color: #555; text-transform: uppercase; }
-  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 38px; letter-spacing: 0.05em; line-height: 1; color: var(--text); transition: color 0.1s; }
-  #score-val  { color: var(--accent); }
-  #streak-val { color: var(--ok); }
-  #coins-val  { color: var(--coin); }
-
-
-
-  /* Active power-up pills */
-  #pu-bar { display: flex; gap: 6px; width: 100%; min-height: 22px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
-  .pu-pill {
-    font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
-    padding: 2px 7px; border-radius: 2px; border: 1px solid;
-    animation: pillPulse 1s ease infinite alternate;
-  }
-  .pu-pill.freeze { color: #4af; border-color: #4af; }
-  .pu-pill.shield { color: var(--ok); border-color: var(--ok); }
-  .pu-pill.slowmo { color: #c8aaff; border-color: #c8aaff; }
-  .pu-pill.doublecoins { color: var(--coin); border-color: var(--coin); }
-  @keyframes pillPulse { 0%{opacity:0.65} 100%{opacity:1} }
-
-  /* Timer bar */
-  #timer-track { width: 100%; height: 6px; background: var(--dim); border-radius: 3px; margin-bottom: 24px; overflow: hidden; position: relative; }
-  #timer-bar { height: 100%; width: 100%; border-radius: 3px; background: var(--accent); transform-origin: left; transition: background 0.2s; box-shadow: 0 0 12px var(--accent); }
-
-  /* Arena */
-  #arena {
-    width: 100%; background: var(--panel); border: 1px solid var(--dim);
-    border-radius: 4px; padding: 32px 28px;
-    display: flex; flex-direction: column; align-items: center; gap: 20px;
-    position: relative; overflow: hidden;
-  }
-  #arena::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.4;
-  }
-
-  #prompt {
-    font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 24vw, 128px);
-    letter-spacing: 0.1em; color: #222; line-height: 1;
-    transition: color 0.08s, transform 0.08s; position: relative;
-  }
-  #prompt.active  { color: #fff; }
-  #prompt.correct { color: var(--ok); transform: scale(1.05); animation: pop 0.2s ease forwards; }
-  #prompt.wrong   { color: var(--danger); animation: shake 0.25s ease forwards; }
-
-  @keyframes pop { 0%{transform:scale(1.05)} 100%{transform:scale(1)} }
-  @keyframes shake {
-    0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)}
-    40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
-  }
-
-  #typed-display {
-    font-size: 22px; letter-spacing: 0.15em; font-family: 'Bebas Neue', sans-serif;
-    min-height: 32px; width: 100%; overflow: hidden;
-    white-space: nowrap; text-align: left;
-    position: relative;
-  }
-  .chain-67 {
-    color: var(--accent);
-    text-shadow: 0 0 8px rgba(232,255,0,0.5);
-    display: inline-block;
-  }
-  .chain-67.fresh {
-    animation: chainBurst 0.3s cubic-bezier(.22,1,.36,1) forwards;
-  }
-  @keyframes chainBurst {
-    0%  { color: #fff; text-shadow: 0 0 20px rgba(255,255,255,1); transform: scale(1.3); }
-    100%{ color: var(--accent); text-shadow: 0 0 8px rgba(232,255,0,0.5); transform: scale(1); }
-  }
-  .chain-typing {
-    color: #fff; opacity: 0.6;
-    display: inline-block;
-  }
-  #real-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-
-  #flash { position: absolute; inset: 0; pointer-events: none; border-radius: 4px; opacity: 0; }
-  #flash.flash-ok  { background: rgba(0,255,170,0.12); animation: flashAnim 0.2s ease; }
-  #flash.flash-bad { background: rgba(255,45,45,0.15); animation: flashAnim 0.3s ease; }
-  @keyframes flashAnim { 0%{opacity:1} 100%{opacity:0} }
-
-  #instruction { font-size: 11px; letter-spacing: 0.25em; color: #444; text-transform: uppercase; margin-top: -8px; }
-
-  #multiplier { font-size: 11px; letter-spacing: 0.3em; color: var(--ok); text-transform: uppercase; min-height: 18px; opacity: 0; transition: opacity 0.2s; }
-  #multiplier.show { opacity: 1; }
-
-  .pts-popup { position: fixed; font-family: 'Bebas Neue', sans-serif; font-size: 32px; pointer-events: none; animation: floatUp 0.7s ease forwards; z-index: 200; }
-  @keyframes floatUp { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-60px)} }
-
-  /* Overlays */
-  .overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.88);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 20px; z-index: 300; animation: fadeIn 0.3s ease;
-  }
-  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-  @keyframes themePopFade { 0%{opacity:0;transform:translateX(-50%) translateY(8px)} 15%{opacity:1;transform:translateX(-50%) translateY(0)} 75%{opacity:1} 100%{opacity:0;transform:translateX(-50%) translateY(-4px)} }
-  .overlay h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px,14vw,80px); letter-spacing: 0.1em; text-align: center; }
-  .overlay p  { font-size: 13px; letter-spacing: 0.25em; color: #666; text-transform: uppercase; }
-  .overlay .big-score { font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px,18vw,100px); color: var(--accent); letter-spacing: 0.05em; text-shadow: 0 0 40px rgba(232,255,0,0.4); }
-  .overlay .detail { font-size: 12px; letter-spacing: 0.2em; color: #555; text-align: center; line-height: 2; }
-
-  .play-btn {
-    margin-top: 12px; background: var(--accent); color: #000; border: none;
-    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.25em;
-    padding: 14px 48px; cursor: pointer; border-radius: 2px;
-    transition: transform 0.1s, box-shadow 0.1s; box-shadow: 0 0 20px rgba(232,255,0,0.3);
-  }
-  .play-btn:hover  { transform: scale(1.04); box-shadow: 0 0 32px rgba(232,255,0,0.5); }
-  .play-btn:active { transform: scale(0.97); }
-
-  /* ══════════════════════════════════
-     SHOP OVERLAY
-  ══════════════════════════════════ */
-  #shop-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.96);
-    display: none; flex-direction: column; align-items: center;
-    z-index: 400; overflow-y: auto; padding: 28px 20px 48px;
-  }
-  #shop-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
-
-  #shop-header {
-    display: flex; justify-content: space-between; align-items: center;
-    width: min(500px, 95vw); margin-bottom: 4px;
-  }
-  #shop-header h2 {
-    font-family: 'Bebas Neue', sans-serif; font-size: 52px;
-    letter-spacing: 0.12em; color: var(--coin);
-    text-shadow: 0 0 20px rgba(255,215,0,0.4);
-  }
-  #shop-close {
-    background: none; border: 1px solid #333; color: #777;
-    font-family: 'Share Tech Mono', monospace; font-size: 11px;
-    letter-spacing: 0.2em; padding: 7px 14px; cursor: pointer;
-    border-radius: 2px; transition: all 0.15s; text-transform: uppercase;
-  }
-  #shop-close:hover { border-color: #fff; color: #fff; }
-
-  #shop-balance { font-size: 12px; letter-spacing: 0.2em; color: var(--coin); width: min(500px,95vw); margin-bottom: 18px; }
-
-  .shop-section-title {
-    width: min(500px,95vw); font-size: 9px; letter-spacing: 0.4em;
-    color: #444; text-transform: uppercase;
-    border-bottom: 1px solid #1c1c1c; padding-bottom: 6px; margin-bottom: 10px; margin-top: 8px;
-  }
-
-  .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(500px,95vw); margin-bottom: 6px; }
-
-  .shop-card {
-    background: #0e0e0e; border: 1px solid #1e1e1e; border-radius: 4px;
-    padding: 14px 13px 12px; display: flex; flex-direction: column; gap: 5px;
-    cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; position: relative;
-  }
-  .shop-card:hover:not(.owned):not(.cant-afford) { border-color: #3a3a3a; box-shadow: 0 0 12px rgba(255,215,0,0.07); }
-  .shop-card.owned      { border-color: var(--ok); cursor: default; }
-  .shop-card.active-pu  { border-color: var(--accent); box-shadow: 0 0 10px rgba(232,255,0,0.15); cursor: default; }
-  .shop-card.cant-afford { opacity: 0.38; cursor: default; }
-  .shop-card.equipped   { border-color: var(--accent); box-shadow: 0 0 10px rgba(232,255,0,0.12); cursor: default; }
-
-  .card-icon { font-size: 22px; line-height: 1; }
-  .card-name { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 0.08em; color: #eee; }
-  .card-desc { font-size: 9px; letter-spacing: 0.12em; color: #555; line-height: 1.65; text-transform: uppercase; }
-  .card-price { font-size: 10px; letter-spacing: 0.15em; color: var(--coin); margin-top: 4px; }
-  .card-price.tag-owned    { color: var(--ok); }
-  .card-price.tag-active   { color: var(--accent); }
-  .card-price.tag-equipped { color: var(--accent); }
-
-  .card-badge { position: absolute; top: 8px; right: 9px; font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; }
-  .card-badge.owned-badge    { color: var(--ok); }
-  .card-badge.equipped-badge { color: var(--accent); }
-
-  /* Theme color swatch */
-  .theme-swatch { display: flex; width: 100%; height: 20px; border-radius: 2px; overflow: hidden; margin: 2px 0; }
-  .theme-swatch span { flex: 1; }
-</style>
-</head>
-<body>
-
-<div id="wrapper">
-  <div id="title-block">
-    <h1>TYPE 67</h1>
-    <div class="subtitle">Speed typing challenge</div>
-    <div class="subtitle" id="theme-indicator" style="margin-top:2px;color:var(--accent);opacity:0.5;font-size:9px;letter-spacing:0.3em;">⬛ Default · theme changes every 5 rounds</div>
-  </div>
-
-  <div id="stats">
-    <div class="stat-box">
-      <span class="stat-label">Score</span>
-      <span class="stat-value" id="score-val">0</span>
-    </div>
-    <div class="stat-box">
-      <span class="stat-label">Round</span>
-      <span class="stat-value" id="round-val">1</span>
-    </div>
-    <div class="stat-box">
-      <span class="stat-label">Combo</span>
-      <span class="stat-value" id="streak-val">0</span>
-    </div>
-    <div class="stat-box">
-      <span class="stat-label">⬡ Coins</span>
-      <span class="stat-value" id="coins-val">0</span>
-    </div>
-  </div>
-
-  <div id="pu-bar"></div>
-
-  <div id="timer-track"><div id="timer-bar"></div></div>
-
-  <div id="arena">
-    <div id="flash"></div>
-    <div id="prompt">67</div>
-    <div id="typed-display"></div>
-    <input id="real-input" type="text" autocomplete="off" />
-    <div id="multiplier">× combo bonus</div>
-    <div id="instruction">tap anywhere — then type 67</div>
-  </div>
-</div>
-
-<!-- SHOP OVERLAY -->
-<div id="shop-overlay">
-  <div id="shop-header">
-    <h2>SHOP</h2>
-    <button id="shop-close" onclick="closeShop()">✕ close</button>
-  </div>
-  <div id="shop-balance">⬡ <span id="shop-coins-display">0</span> coins available &nbsp;·&nbsp; press <kbd style="background:#1a1a1a;border:1px solid #333;padding:1px 5px;border-radius:2px;font-size:10px;">Tab</kbd> to close</div>
-  <div id="shop-content"></div>
-</div>
-
-<!-- Start overlay -->
-<div class="overlay" id="start-overlay">
-  <h2 style="color:var(--accent)">TYPE 67</h2>
-  <p>Type "67" as fast as you can, over and over</p>
-  <p style="color:#444">Each round gets faster. Don't run out of time.</p>
-  <p style="color:#ff2d2d; font-size:10px; letter-spacing:0.15em; max-width:300px; text-align:center; line-height:1.9;">⚠️ disclaimer: repeated rapid keystrokes may cause hand or wrist soreness. take breaks. we are not responsible for your tendons.</p>
-  <button class="play-btn" onclick="startGame()">START ANYWAY</button>
-</div>
-
-<!-- Game over overlay -->
-<div class="overlay" id="gameover-overlay" style="display:none">
-  <h2 style="color:var(--danger)">GAME OVER</h2>
-  <div class="big-score" id="final-score">0</div>
-  <div class="detail" id="final-detail"></div>
-  <div style="display:flex;gap:12px;">
-    <button class="play-btn" onclick="startGame()">PLAY AGAIN</button>
-    <button class="play-btn" style="background:#1a1a1a;color:var(--coin);box-shadow:0 0 16px rgba(255,215,0,0.15);" onclick="openShop()">🛒 SHOP</button>
-  </div>
-</div>
-
-<script>
 // ══════════════════════════════════
 //  CONFIG
 // ══════════════════════════════════
@@ -328,15 +24,30 @@ const SHOP_ITEMS = [
   { id:'halfpenalty',icon:'🧤', name:'Half Penalty', desc:'Wrong key penalty cut in half',       cost:15, type:'upgrade' },
   { id:'coinmagnet', icon:'⬡',  name:'Coin Magnet',  desc:'+1 bonus coin every round',           cost:12, type:'upgrade' },
   { id:'speedbonus', icon:'⚡',  name:'Speed Bonus+', desc:'Max speed bonus +50 pts',             cost:18, type:'upgrade' },
+  { id:'autotype',   icon:'🤖',  name:'Auto-Type',    desc:'Bot types 67 for you. Toggle with A key.',   cost:30, type:'upgrade' },
 ];
 
 const THEMES = [
-  { id:'default', name:'Default',    icon:'⬛', desc:'Classic yellow-on-black.',           cls:'',            colors:['#0a0a0a','#e8ff00','#00ffaa'] },
-  { id:'blood',   name:'Blood Mode', icon:'🩸', desc:'Deep crimson. Type with rage.',      cls:'theme-blood',  colors:['#0d0000','#ff3333','#ff7700'] },
-  { id:'neon',    name:'Neon Void',  icon:'🟣', desc:'Cyberpunk magenta/cyan.',            cls:'theme-neon',   colors:['#050010','#ff00ff','#00eeff'] },
-  { id:'matrix',  name:'The Matrix', icon:'💚', desc:'Green rain. You know what this is.', cls:'theme-matrix', colors:['#000d00','#00ff41','#00cc33'] },
-  { id:'ice',     name:'Blizzard',   icon:'🧊', desc:'Frozen blue. Cold hands.',           cls:'theme-ice',    colors:['#010a12','#4af3ff','#a0f0ff'] },
-  { id:'gold',    name:'Gold Rush',  icon:'🏆', desc:'All that glitters.',                 cls:'theme-gold',   colors:['#0d0900','#ffd700','#ffaa00'] },
+  { id:'default',  name:'Default',    icon:'⬛', cls:'',               colors:['#0a0a0a','#e8ff00','#00ffaa'] },
+  { id:'blood',    name:'Blood Mode', icon:'🩸', cls:'theme-blood',    colors:['#0d0000','#ff3333','#ff7700'] },
+  { id:'neon',     name:'Neon Void',  icon:'🟣', cls:'theme-neon',     colors:['#050010','#ff00ff','#00eeff'] },
+  { id:'matrix',   name:'Matrix',     icon:'💚', cls:'theme-matrix',   colors:['#000d00','#00ff41','#00cc33'] },
+  { id:'ice',      name:'Blizzard',   icon:'🧊', cls:'theme-ice',      colors:['#010a12','#4af3ff','#a0f0ff'] },
+  { id:'gold',     name:'Gold Rush',  icon:'🏆', cls:'theme-gold',     colors:['#0d0900','#ffd700','#ffaa00'] },
+  { id:'purple',   name:'Ultraviolet',icon:'🟪', cls:'theme-purple',   colors:['#080010','#cc88ff','#ff88cc'] },
+  { id:'sunset',   name:'Sunset',     icon:'🌅', cls:'theme-sunset',   colors:['#0d0500','#ff6600','#ffcc00'] },
+  { id:'ocean',    name:'Deep Ocean', icon:'🌊', cls:'theme-ocean',    colors:['#000810','#00ccff','#00ffcc'] },
+  { id:'poison',   name:'Poison',     icon:'☠️', cls:'theme-poison',   colors:['#020d00','#aaff00','#ff44aa'] },
+  { id:'ash',      name:'Ash',        icon:'🩶', cls:'theme-ash',      colors:['#0a0a0a','#cccccc','#888888'] },
+  { id:'rose',     name:'Rose',       icon:'🌸', cls:'theme-rose',     colors:['#0d0008','#ff4488','#ff88bb'] },
+  { id:'lava',     name:'Lava',       icon:'🌋', cls:'theme-lava',     colors:['#100500','#ff4400','#ffaa00'] },
+  { id:'void',     name:'Void',       icon:'🌑', cls:'theme-void',     colors:['#000000','#8800ff','#4400aa'] },
+  { id:'mint',     name:'Mint',       icon:'🍃', cls:'theme-mint',     colors:['#001209','#00ffaa','#88ffdd'] },
+  { id:'rust',     name:'Rust',       icon:'🔶', cls:'theme-rust',     colors:['#0d0600','#cc5500','#ff8833'] },
+  { id:'candy',    name:'Candy',      icon:'🍬', cls:'theme-candy',    colors:['#0a0010','#ff55ff','#55ffff'] },
+  { id:'military', name:'Military',   icon:'🪖', cls:'theme-military', colors:['#080a00','#88aa00','#aacc44'] },
+  { id:'cherry',   name:'Cherry',     icon:'🍒', cls:'theme-cherry',   colors:['#0d0005','#ff0055','#ff6699'] },
+  { id:'toxic',    name:'Toxic',      icon:'🧪', cls:'theme-toxic',    colors:['#050a00','#ccff00','#00ffaa'] },
 ];
 // Cycle theme every N successful rounds
 const THEME_CYCLE_EVERY = 5; // change theme every 5 rounds
@@ -355,7 +66,9 @@ let totalCoins = 0;   // persists between runs
 let runCoins   = 0;   // coins this run
 
 let puState = { freeze:0, shield:0, slowmo:0, doublecoins:0 };
-let upgrades = { extratime:false, halfpenalty:false, coinmagnet:false, speedbonus:false };
+let upgrades = { extratime:false, halfpenalty:false, coinmagnet:false, speedbonus:false, autotype:false };
+let autoTypeOn  = false;  // toggled with A
+let autoTypeRAF = null;
 let activeTheme = 'default';
 let themeIndex  = 0;
 
@@ -378,6 +91,7 @@ const finalScore = document.getElementById('final-score');
 const finalDetail= document.getElementById('final-detail');
 const puBar      = document.getElementById('pu-bar');
 const shopOv     = document.getElementById('shop-overlay');
+const delaySpeed = 60
 
 // ══════════════════════════════════
 //  INPUT
@@ -391,6 +105,9 @@ document.addEventListener('keydown', (e) => {
       openShop();
     }
     return;
+  }
+  if ((e.key === 'a' || e.key === 'A') && !shopOv.classList.contains('open')) {
+    if (upgrades.autotype) { e.preventDefault(); toggleAutoType(); return; }
   }
   if (gameActive) realInput.focus();
 });
@@ -408,6 +125,7 @@ function handleInput() {
   if (ch === nextChar) {
     typed += ch;
     renderChain();
+    if (typed === '6') setTimeout(() => kidState('six'), delaySpeed);
     if (typed === '67') onSuccess();
   } else {
     onWrongKey();
@@ -424,12 +142,14 @@ function onWrongKey() {
   const pen = effectivePenalty();
   score  = Math.max(0, score - pen);
   streak = 0; typed = ''; chainText = [];
+  kidState('idle');
   updateUI(); renderChain();
   prompt.classList.remove('active','correct'); prompt.classList.add('wrong');
   setTimeout(() => prompt.classList.remove('wrong'), 300);
   doFlash('bad'); spawnPopup(`-${pen}`, '#ff2d2d'); updateMultiplier();
   // reset streak-dependent PUs
   puState.freeze = 0; puState.slowmo = 0;
+  stopAutoType();
   renderPUBar();
 }
 
@@ -465,9 +185,11 @@ function onSuccess() {
   setTimeout(() => prompt.classList.remove('correct'), 250);
   doFlash('ok');
   spawnPopup(`+${gained}`, streak > 1 ? '#00ffaa' : '#e8ff00');
-  setTimeout(() => spawnPopup(`+${coinGain}⬡`, '#ffd700'), 220);
+  setTimeout(() => spawnPopup(`+${coinGain}⬡`, '#ffd700'), delaySpeed);
   updateMultiplier(); renderPUBar();
 
+  setTimeout(() => kidState('both'), delaySpeed);
+  setTimeout(() => kidState('idle'), delaySpeed);
   chainText.push('67');
   typed = '';
   renderChain(true);
@@ -488,7 +210,9 @@ function beginRound() {
   if (!gameActive) return;
   timerStart = performance.now();
   prompt.classList.add('active');
-  animateTimer(); realInput.focus();
+  animateTimer();
+  if (autoTypeOn && upgrades.autotype) runAutoType();
+  else realInput.focus();
 }
 
 function effectiveTimeLimit() {
@@ -553,6 +277,8 @@ function renderPUBar() {
   if (upgrades.halfpenalty)    add('🧤 ½ pen', 'shield');
   if (upgrades.coinmagnet)     add('⬡ +1', 'doublecoins');
   if (upgrades.speedbonus)     add('⚡ spd+', 'freeze');
+  if (upgrades.autotype && autoTypeOn) add('🤖 AUTO ON', 'doublecoins');
+  if (upgrades.autotype && !autoTypeOn) add('🤖 AUTO OFF · press A', 'shield');
 }
 
 // ══════════════════════════════════
@@ -615,6 +341,48 @@ function renderShop() {
   const content = document.getElementById('shop-content');
   content.innerHTML = '';
 
+  // ── Featured: Auto-Type ──
+  const autoItem   = SHOP_ITEMS.find(i => i.id === 'autotype');
+  const autoOwned  = upgrades.autotype;
+  const autoActive = autoOwned && autoTypeOn;
+  const autoCant   = !autoOwned && totalCoins < autoItem.cost;
+
+  const featCard = document.createElement('div');
+  featCard.className = 'shop-featured' + (autoActive ? ' owned-active' : autoOwned ? ' owned' : autoCant ? ' cant-afford' : '');
+
+  let featPrice, featPriceClass;
+  if (autoActive)    { featPrice = '🤖 Auto-type is ON — press A to toggle off'; featPriceClass = 'tag-active'; }
+  else if (autoOwned){ featPrice = '✓ Owned — press A during game to toggle'; featPriceClass = 'tag-owned'; }
+  else               { featPrice = '⬡ ' + autoItem.cost + ' coins'; featPriceClass = ''; }
+
+  featCard.innerHTML = `
+    <div class="featured-top">
+      <div class="featured-icon">🤖</div>
+      <div class="featured-title">
+        <div class="featured-name">Auto-Type</div>
+        <div class="featured-tag">bot mode · permanent upgrade</div>
+      </div>
+    </div>
+    <div class="featured-instructions">
+      <div class="instr-row"><span class="instr-key">A</span> toggle on/off during game</div>
+      <div class="instr-row"><span class="instr-key">Tab</span> open/close this shop</div>
+      <div class="instr-row">✦ types 67 for you automatically</div>
+      <div class="instr-row">✦ scores normally — streaks still count</div>
+    </div>
+    <div class="featured-price ${featPriceClass}">${featPrice}</div>
+  `;
+  if (autoActive) {
+    const b = document.createElement('span'); b.className = 'featured-badge'; b.textContent = 'active'; featCard.appendChild(b);
+  } else if (autoOwned) {
+    const b = document.createElement('span'); b.className = 'featured-badge'; b.style.color = 'var(--ok)'; b.textContent = 'owned'; featCard.appendChild(b);
+  }
+  if (!autoOwned && !autoCant) featCard.addEventListener('click', () => buyItem('autotype'));
+
+  const featTitle = document.createElement('div');
+  featTitle.className = 'shop-section-title'; featTitle.textContent = '🤖 Featured';
+  content.appendChild(featTitle);
+  content.appendChild(featCard);
+
   // Helper: build a card
   function makeCard(item, isOwned, isActive, cantAfford, onClick) {
     const card = document.createElement('div');
@@ -659,7 +427,7 @@ function renderShop() {
   upgTitle.className = 'shop-section-title'; upgTitle.textContent = '🔧 Permanent upgrades';
   content.appendChild(upgTitle);
   const upgGrid = document.createElement('div'); upgGrid.className = 'shop-grid';
-  SHOP_ITEMS.filter(i => i.type === 'upgrade').forEach(item => {
+  SHOP_ITEMS.filter(i => i.type === 'upgrade' && i.id !== 'autotype').forEach(item => {
     const isOwned    = upgrades[item.id];
     const cantAfford = totalCoins < item.cost && !isOwned;
     upgGrid.appendChild(makeCard(item, isOwned, false, cantAfford, () => buyItem(item.id)));
@@ -683,12 +451,20 @@ function buyItem(id) {
 // ══════════════════════════════════
 //  GAME FLOW
 // ══════════════════════════════════
+const audio = new Audio("Skrilla - Doot Doot (6 7) (Super Clean).mp3")
+
 function startGame() {
+  // audio.volume = 0.1
+  // audio.play().then(() => {
+  //   console.log("Played!")
+  // })
+
   score=0; round=0; streak=0; runCoins=0;
   timeLimit = BASE_TIME + (upgrades.extratime ? 200 : 0);
-  typed=''; chainText=[]; renderChain();
+  typed=''; chainText=[]; renderChain(); kidState('idle');
   themeIndex=0; applyTheme('default');
   puState = { freeze:0, shield:0, slowmo:0, doublecoins:0 };
+  stopAutoType();
   updateUI(); updateMultiplier(); renderPUBar();
   timerBar.style.width = '100%';
   startOv.style.display    = 'none';
@@ -725,7 +501,53 @@ function renderChain(justHit) {
   typedDisp.scrollLeft = typedDisp.scrollWidth;
 }
 
+
+// ── Auto-type ────────────────────────────────────────
+function toggleAutoType() {
+  if (!upgrades.autotype) return;
+  autoTypeOn = !autoTypeOn;
+  renderPUBar();
+  if (autoTypeOn && gameActive) runAutoType();
+}
+
+function runAutoType() {
+  if (!autoTypeOn || !gameActive) { autoTypeRAF = null; return; }
+
+  // Simulate typing '6' then '7' with a small delay between
+  const typeNext = () => {
+    if (!autoTypeOn || !gameActive) return;
+    if (typed === '') {
+      // type the '6'
+      typed = '6';
+      renderChain();
+      setTimeout(() => {
+        kidState('six');
+        if (!autoTypeOn || !gameActive) return;
+        // type the '7' — triggers onSuccess
+        typed = '67';
+        kidState('idle')
+        renderChain();
+        onSuccess();
+      }, 80 + Math.random() * 60);
+    }
+  };
+
+  // Fire at a pace based on current timeLimit — fast but not instant
+  const interval = Math.max(220, timeLimit * 0.55);
+  autoTypeRAF = setTimeout(() => {
+    typeNext();
+    if (autoTypeOn && gameActive) runAutoType();
+  }, interval);
+}
+
+function stopAutoType() {
+  autoTypeOn = false;
+  clearTimeout(autoTypeRAF);
+  autoTypeRAF = null;
+}
+
 function endGame() {
+  stopAutoType();
   gameActive = false;
   cancelAnimationFrame(timerRAF);
   prompt.classList.remove('active','correct','wrong');
@@ -739,6 +561,10 @@ function endGame() {
     `High score: ${highScore}`;
   gameoverOv.style.display = 'flex';
 }
-</script>
-</body>
-</html>
+
+// ══ 67 KID GESTURES ════════════════════════════════
+const kidBg = document.getElementById('kid-bg');
+function kidState(s) {
+  if (!kidBg) return;
+  kidBg.className = 'state-' + s;
+}

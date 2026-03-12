@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TYPE 67</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css">
+</head>
+
+<body>
+
+  <div id="kid-bg" class="state-idle">
+    <div class="kid-frame" id="kid-idle"></div>
+    <div class="kid-frame" id="kid-left"></div>
+    <div class="kid-frame" id="kid-right"></div>
+  </div>
+
+
+  <div id="wrapper">
+    <div id="title-block">
+      <h1>TYPE 67</h1>
+      <div class="subtitle">Speed typing challenge</div>
+      <div class="subtitle" id="theme-indicator"
+        style="margin-top:2px;color:var(--accent);opacity:0.5;font-size:9px;letter-spacing:0.3em;">⬛ Default · theme
+        changes every 5 rounds</div>
+    </div>
+
+    <div id="stats">
+      <div class="stat-box">
+        <span class="stat-label">Score</span>
+        <span class="stat-value" id="score-val">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Round</span>
+        <span class="stat-value" id="round-val">1</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Combo</span>
+        <span class="stat-value" id="streak-val">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">⬡ Coins</span>
+        <span class="stat-value" id="coins-val">0</span>
+      </div>
+    </div>
+
+    <div id="pu-bar"></div>
+
+    <div id="timer-track">
+      <div id="timer-bar"></div>
+    </div>
+
+    <div id="arena">
+      <div id="flash"></div>
+      <div id="prompt">67</div>
+      <div id="typed-display"></div>
+      <input id="real-input" type="text" autocomplete="off" />
+      <div id="multiplier">× combo bonus</div>
+      <div id="instruction">tap anywhere — then type 67</div>
+    </div>
+  </div>
+
+  <!-- SHOP OVERLAY -->
+  <div id="shop-overlay">
+    <div id="shop-header">
+      <h2>SHOP</h2>
+      <button id="shop-close" onclick="closeShop()">✕ close</button>
+    </div>
+    <div id="shop-balance">⬡ <span id="shop-coins-display">0</span> coins available &nbsp;·&nbsp; press <kbd
+        style="background:#1a1a1a;border:1px solid #333;padding:1px 5px;border-radius:2px;font-size:10px;">Tab</kbd> to
+      close</div>
+    <div id="shop-content"></div>
+  </div>
+
+  <!-- Start overlay -->
+  <div class="overlay" id="start-overlay">
+    <h2 style="color:var(--accent)">TYPE 67</h2>
+    <p>Type "67" as fast as you can, over and over</p>
+    <p style="color:#444">Each round gets faster. Don't run out of time.</p>
+    <p
+      style="color:#ff2d2d; font-size:10px; letter-spacing:0.15em; max-width:300px; text-align:center; line-height:1.9;">
+      ⚠️ disclaimer: repeated rapid keystrokes may cause hand or wrist soreness. take breaks. we are not responsible for
+      your tendons.</p>
+    <button class="play-btn" onclick="startGame()">START ANYWAY</button>
+  </div>
+
+  <!-- Game over overlay -->
+  <div class="overlay" id="gameover-overlay" style="display:none">
+    <h2 style="color:var(--danger)">GAME OVER</h2>
+    <div class="big-score" id="final-score">0</div>
+    <div class="detail" id="final-detail"></div>
+    <div style="display:flex;gap:12px;">
+      <button class="play-btn" onclick="startGame()">PLAY AGAIN</button>
+      <button class="play-btn" style="background:#1a1a1a;color:var(--coin);box-shadow:0 0 16px rgba(255,215,0,0.15);"
+        onclick="openShop()">🛒 SHOP</button>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+
+</html>
