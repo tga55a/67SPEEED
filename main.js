@@ -9,6 +9,7 @@ const BASE_POINTS    = 100;
 const PENALTY        = 40;
 const TIME_BONUS_MAX = 60;
 const COINS_PER_HIT  = 1;
+const VOLUME         = 0.5
 
 // ══════════════════════════════════
 //  SHOP DEFINITIONS
@@ -451,13 +452,33 @@ function buyItem(id) {
 // ══════════════════════════════════
 //  GAME FLOW
 // ══════════════════════════════════
-const audio = new Audio("Skrilla - Doot Doot (6 7) (Super Clean).mp3")
+const AudioButton = document.getElementById("audioButton")
+let AudioToggle = false
+AudioButton.style.backgroundColor = "red"
+
+const audio = new Audio("Skrilla - Doot Doot (6 7) (Official Instrumental).mp3")
+audio.volume = VOLUME
+
+audio.p
+function toggleAudio() {
+    AudioToggle = !AudioToggle
+
+    if (AudioToggle) {
+        AudioButton.textContent = "TOGGLE 67 MUSIC [ON]"
+        AudioButton.style.backgroundColor = "green"
+        audio.play().then(() => {
+            console.log("Hello there!!")
+        })
+    } else {
+        AudioButton.textContent = "TOGGLE 67 MUSIC [OFF]"
+        AudioButton.style.backgroundColor = "red"
+        audio.pause();
+        audio.currentTime = 0;
+    }
+
+}
 
 function startGame() {
-  // audio.volume = 0.1
-  // audio.play().then(() => {
-  //   console.log("Played!")
-  // })
 
   score=0; round=0; streak=0; runCoins=0;
   timeLimit = BASE_TIME + (upgrades.extratime ? 200 : 0);
